@@ -2,13 +2,16 @@
 import shutil
 import tempfile
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, create_autospec, patch
+
+from pocketbase import PocketBase
 
 from supremeCommanderMap import (
     app,
     extract_directory_maps,
     find_preview_image,
     run_java_program,
+    upload_to_storage,
     zip_map_directory,
 )
 
@@ -98,6 +101,27 @@ class TestSupremeCommanderMap(unittest.TestCase):
         # Verify shell=False is used (default in subprocess.run)
         called_kwargs = mock_subprocess.call_args.kwargs
         self.assertFalse(called_kwargs.get("shell", False))
+
+    def test_upload_to_storage_returns_file_urls(self):
+        """Should create the record and build both file URLs with the PocketBase client"""
+        zip_path = os.path.join(self.temp_dir, "map.zip")
+        img_path = os.path.join(self.temp_dir, "map.png")
+        for path in (zip_path, img_path):
+            with open(path, "wb") as f:
+                f.write(b"data")
+
+        # The spec makes the test fail if the code calls a method the real SDK does not have
+        fake_client = create_autospec(PocketBase, instance=True)
+        record = MagicMock(map_zip="map_abc.zip", map_img="map_abc.png")
+        fake_client.collection.return_value.create.return_value = record
+        fake_client.get_file_url.side_effect = lambda rec, name: f"http://pb/files/{name}"
+
+        with patch("supremeCommanderMap.client_pb", fake_client):
+            download_url, image_url = upload_to_storage("map", zip_path, "id1", img_path, 4)
+
+        self.assertEqual(download_url, "http://pb/files/map_abc.zip")
+        self.assertEqual(image_url, "http://pb/files/map_abc.png")
+        fake_client.collection.assert_called_with("supremecommandermaps")
 
 
 if __name__ == '__main__':

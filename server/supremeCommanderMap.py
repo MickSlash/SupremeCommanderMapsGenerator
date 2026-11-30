@@ -18,7 +18,7 @@ from dotenv import load_dotenv
 from flask import Flask, Response, jsonify, request
 from flask_cors import CORS
 from pocketbase import PocketBase
-from pocketbase.client import FileUpload, RecordService
+from pocketbase.client import FileUpload
 
 # Load environment variables
 load_dotenv()
@@ -156,9 +156,9 @@ def upload_to_storage(
             "giocatori": str(max_players)
         })
 
-    record_pb = RecordService(client_pb, "supremecommandermaps")
-    download_url = record_pb.get_file_url(record=new_map, filename=new_map.map_zip)
-    image_url = record_pb.get_file_url(record=new_map, filename=new_map.map_img)
+    # File URLs come from the client, not from the record service
+    download_url = client_pb.get_file_url(new_map, new_map.map_zip)
+    image_url = client_pb.get_file_url(new_map, new_map.map_img)
 
     return download_url, image_url
 
