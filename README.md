@@ -12,7 +12,7 @@ in PocketBase. Every open page sees the new map appear without reloading.
 ## What it does
 
 - **Choose the settings.** Number of players (2–16), how many maps to generate (up to 10 per request by default),
-  map size (5, 10 or 20 km) and terrain style.
+  map size and terrain style. The page offers 5, 10 or 20 km; the API accepts any size from 128 to 2048.
 - **Generate and package.** The service runs the generator and packages each map as a `.zip` that can be copied into
   the game's maps folder, together with its preview image.
 - **Share the results.** The gallery lists every generated map with its preview and a download link, and updates in
@@ -87,7 +87,7 @@ npm run test:backend
 - input validation;
 - reading the generator's output;
 - finding the preview and building the zip;
-- the generator call, which must not use a shell;
+- the generator call: the test checks that it is not made with `shell=True`;
 - the upload to PocketBase, with a client built from the real SDK's interface, so that a call to a method the SDK
   does not have fails the test.
 
@@ -106,6 +106,7 @@ The screenshots and the GIF come from a real local run on 30/11/2026: maps gener
   in. Upgrading them is the next step.
 - **Images.** `next.config.js` lets the image optimiser load images from any host.
 - **Errors.** Error responses include the generator's error text.
+- **Resources.** The generator call has no timeout, and the zips stay in `server/maps/` after the upload.
 - **Language.** The interface is in Italian.
 
 ## How it was built

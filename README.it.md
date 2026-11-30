@@ -12,7 +12,7 @@ salva in PocketBase. Ogni pagina aperta vede comparire la nuova mappa senza rica
 ## Cosa fa
 
 - **Scegli le impostazioni.** Numero di giocatori (2–16), quante mappe generare (fino a 10 per richiesta, valore
-  predefinito), dimensione (5, 10 o 20 km) e stile del terreno.
+  predefinito), dimensione e stile del terreno. La pagina propone 5, 10 o 20 km; l'API accetta qualsiasi dimensione da 128 a 2048.
 - **Genera e impacchetta.** Il servizio esegue il generatore e crea per ogni mappa un `.zip` da copiare nella
   cartella delle mappe del gioco, insieme all'immagine di anteprima.
 - **Condividi i risultati.** La galleria mostra tutte le mappe generate, con anteprima e link per scaricarle, e si
@@ -87,7 +87,7 @@ npm run test:backend
 - la validazione dei parametri;
 - la lettura dell'output del generatore;
 - la ricerca dell'anteprima e la creazione dello zip;
-- la chiamata al generatore, che non deve usare una shell;
+- la chiamata al generatore: il test controlla che non avvenga con `shell=True`;
 - il caricamento su PocketBase, con un client costruito sull'interfaccia del vero SDK: chiamare un metodo che
   l'SDK non ha fa fallire il test.
 
@@ -107,6 +107,7 @@ dall'API.
   si portano dietro. Aggiornarle è il prossimo passo.
 - **Immagini.** `next.config.js` permette all'ottimizzatore di immagini di caricarle da qualsiasi host.
 - **Errori.** Le risposte di errore includono il testo d'errore del generatore.
+- **Risorse.** La chiamata al generatore non ha un timeout, e gli zip restano in `server/maps/` dopo il caricamento.
 - **Lingua.** L'interfaccia è in italiano.
 
 ## Come è stato sviluppato
